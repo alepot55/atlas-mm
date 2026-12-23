@@ -9,7 +9,7 @@ A small simulated exchange in Python, and two market makers on it: programs that
   <img src=".github/readme/held-narrow-light.svg" width="100%" alt="Units held at each of 5,000 steps of the same market. The formula stays at 0 for 1,594 steps, falls to minus 41, comes back near 0 and ends at minus 51, with 370 trades. PPO goes back and forth between 0 and 5 for 1,500 steps, falls to minus 30 and stays there, with 2,488 trades.">
 </picture></p>
 
-Units held during one run, below zero when more were sold than bought. The further from zero, the more a change in price can cost. The grey block is PPO buying 5 units at one step and selling them at the next. The formula holds 5 units or fewer for 86 percent of the run, PPO for 39. Both lose money: the formula 1.51 and PPO 37.67, where one unit costs about 100. An agent that picks its prices at random loses 5.70.
+Units held during one run, below zero when more were sold than bought. The further from zero, the more a change in price can cost. The grey block is PPO buying 5 units at one step and selling them at the next. The formula holds 5 units or fewer for 86 percent of the run, PPO for 39. In this run both lose money: the formula 1.51 and PPO 37.67, where one unit costs about 100. An agent that picks its prices at random loses 5.70. PPO trained again with [another seed](#ppo-ends-between--002-and--6540-depending-on-the-seed-of-its-training) loses 0.02.
 
 ## Try it
 
@@ -28,7 +28,7 @@ pytest -q
 python scripts/run_verification.py
 ```
 
-The runs of the figure load the trained model, which needs PyTorch:
+The runs of the figures load the trained model, which needs PyTorch:
 
 ```bash
 # on Linux: the smaller build, without CUDA
@@ -40,7 +40,7 @@ python scripts/run_simulation.py --output-dir results
 
 This takes about half a minute, prints the first two rows of the table below and draws four plots in `results/`.
 
-## PPO loses more than random prices
+## PPO ends between -0.02 and -65.40, depending on the seed of its training
 
 <p><picture>
   <source media="(min-width: 1100px) and (prefers-color-scheme: dark)" srcset=".github/readme/profit-wide-dark.svg">
@@ -55,17 +55,24 @@ This takes about half a minute, prints the first two rows of the table below and
 | PPO | -37.67 | 2,488 | 15.17 |
 | Random | -5.70 | 688 | 42.49 |
 
-PPO was trained for 500,000 steps. Its reward is the change in profit minus a penalty for the units it holds. In this run the penalty averages 5 per step and the profit moves by about 0.02, so the units it holds weigh far more than the money it loses.
+PPO was trained for 500,000 steps. Its reward is the change in profit minus a penalty for the units it holds. In this run the penalty averages 5.23 per step and the profit moves by about 0.02, so the units it holds weigh far more than the money it loses. The units of the formula would cost it 0.62 per step.
 
 It holds fewer units than the random agent, and trades 3.6 times as often. The buying and selling of 5 units fills most of its first 1,500 steps, and by then it has lost 37.27. After step 2,477 it makes no more trades.
 
 In 2,479 of its 2,488 trades its order met an offer that was already there. Compared with the market price of the moment, those trades cost it 38.55. The random agent made 653 of them, for 6.52.
 
-With seeds 0 to 9 PPO ends last in all ten runs, and the formula ends ahead of the random agent in seven. The ten runs are [in the reference](#reference).
+**Another seed gives another PPO.** The figures show the training with seed 42, the default of the script. The seed sets the four price histories PPO is trained on, and its random numbers. These are four trainings with the same settings, each run on the market of the figures and on ten more, seeds 0 to 9. Profit and trades are on the market of the figures:
 
-The first published run, of February 2026, lost count of part of the trades and gave PPO the volatility in other units than in training, so PPO was trained and the runs were done again in December 2026. The old run ended at -1.69 for the formula, -19.23 for PPO and -5.78 for random.
+| Training | Profit | Trades | Ahead of random |
+| --- | --- | --- | --- |
+| Seed 42 | -37.67 | 2,488 | 0 of 11 |
+| Seed 100 | -65.40 | 4,250 | 0 of 11 |
+| Seed 200 | -0.55 | 186 | 11 of 11 |
+| Seed 300 | -0.02 | 59 | 10 of 11 |
 
-**PPO was trained once, and another training gives another result.** The model of the first published run had the same settings and was trained before the correction. On the corrected simulation it ends the run above at -6.81, and with seeds 0 to 9 it ends ahead of the random agent in six.
+The more a model trades there, the more it loses. With seeds 200 and 300 PPO ends ahead of the formula too, in 7 of the 11 runs each. With the other two it never does. The formula ends ahead of the random agent in 8 of the 11. The profit of each run is [in the reference](#reference).
+
+The first published run, of February 2026, counted 284 of the 358 trades of the formula, and gave PPO the volatility in other units than in training. PPO was trained and the runs were done again in December 2026. The old run ended at -1.69 for the formula, -19.23 for PPO and -5.78 for random. On the corrected simulation the old model of PPO ends at -6.81.
 
 ## What Z3 checks
 
@@ -82,7 +89,8 @@ The model has no cancellations, no orders without a price limit and no queue of 
 
 ## Limits
 
-- **PPO was trained on four price histories**, seeds 42 to 45, repeated until the end. The first 3,000 prices of the figure are among them.
+- **PPO was trained on four price histories**, repeated until the end. For the model of the figures they are seeds 42 to 45, so the first 3,000 prices of the figures are among them.
+- **PPO hardly sees the volatility.** It gets the volatility per step, divided by 0.02, which is a value per year. After the first 20 steps the result is about 0.0003. With 0 in its place the model of the figures makes the same choices, on seeds 42, 0 and 5.
 - **Nobody in the run trades on what the price is doing.** `MomentumTrader` should, but it waits for a move of 0.1 percent in 20 steps. The largest one is 0.01 percent, so it never trades.
 - **The orders of the other traders are never cancelled**, because `cancel_rate` has no effect. When the formula's run ends, 46,115 orders are waiting.
 - **The engine is plain Python**: 134,000 orders per second when it was measured in February 2026, and between 114,000 and 196,000 on a shared server in December. `python scripts/benchmark_engine.py` measures it on your machine.
@@ -93,9 +101,9 @@ The model has no cancellations, no orders without a price limit and no queue of 
 <summary>The runs on seeds 0 to 9</summary>
 <br>
 
-Profit at the end of each run. A seed fixes the prices and the orders of the other traders, and the model of PPO is the same in all ten. `python scripts/run_simulation.py --seed 0 --output-dir results` gives the formula and PPO.
+Profit at the end of each run. The seed of the run fixes the prices and the orders of the other traders. PPO is the model of the figures. `python scripts/run_simulation.py --seed 0 --output-dir results` gives the formula and PPO.
 
-| Seed | Formula | PPO | Random |
+| Seed of the run | Formula | PPO | Random |
 | --- | --- | --- | --- |
 | 0 | -3.49 | -62.89 | -5.33 |
 | 1 | 0.38 | -79.60 | -6.57 |
@@ -107,6 +115,30 @@ Profit at the end of each run. A seed fixes the prices and the orders of the oth
 | 7 | -0.51 | -98.36 | -11.02 |
 | 8 | -10.40 | -45.79 | -4.80 |
 | 9 | -0.68 | -73.03 | -10.30 |
+
+PPO from the other three trainings, on the same runs:
+
+| Seed of the run | Trained with 100 | With 200 | With 300 |
+| --- | --- | --- | --- |
+| 42 | -65.40 | -0.55 | -0.02 |
+| 0 | -62.92 | -1.61 | -1.03 |
+| 1 | -91.13 | -2.43 | -2.90 |
+| 2 | -55.58 | 0.48 | 0.53 |
+| 3 | -98.04 | -2.54 | -16.06 |
+| 4 | -104.68 | 0.89 | 0.49 |
+| 5 | -69.00 | 0.84 | 0.59 |
+| 6 | -63.13 | 0.65 | 1.30 |
+| 7 | -119.96 | -1.06 | -0.02 |
+| 8 | -60.18 | -1.04 | -0.24 |
+| 9 | -93.61 | -3.20 | -3.27 |
+
+These three models are not in the repository. This trains one and runs it:
+
+```bash
+python scripts/train_rl.py --seed 200 --output other/models/ppo_mm
+cd other
+python ../scripts/run_simulation.py --output-dir .
+```
 
 </details>
 
@@ -141,7 +173,7 @@ The best price trades first, and at the same price the oldest order. Prices are 
 <summary>Write your own market maker</summary>
 <br>
 
-A market maker is a class with a `quote` method. It gets the state of the market and returns its two prices and quantities. `state` also has `best_bid`, `best_ask`, `volatility_estimate`, `order_imbalance` and `time_remaining`. Save this in the folder of the repository:
+A market maker is a class with a `quote` method. It gets the state of the market and returns its two prices and quantities. `state` also has `best_bid`, `best_ask`, `order_imbalance`, `volatility_estimate` and `time_remaining`. The first three still count your own orders of the step before. Save this in the folder of the repository:
 
 ```python
 import sys
@@ -209,7 +241,7 @@ It offers 5 units on each side and stops buying at 50 units, or selling at -50. 
 
 | PPO | |
 | --- | --- |
-| It sees | units held, volatility, gap between the best offers, time left, balance of the orders in the five best prices of each side, profit |
+| It sees | units held, volatility per step, gap between the best offers, time left, balance of the orders in the five best prices of each side, profit |
 | It chooses | the distance of its prices from the market price, 1 to 5 cents, and a shift of both, -2 to 2 cents |
 | Reward per step | change in profit - 0.01 x units held^2 |
 | At the end | a penalty of about 0.10 for each unit held |
@@ -221,7 +253,7 @@ pip install -e ".[rl]"
 python scripts/train_rl.py --timesteps 500000
 ```
 
-The model of the figure took 23 minutes on one CPU core, with PyTorch 2.16.0 and Stable-Baselines3 2.9.2. The result goes to `models/ppo_mm.zip`, in the place of the model of the figure. To keep that one use `--output models/new`. With other versions of PyTorch and Stable-Baselines3 the same seed gives another model, so the numbers above will not come back.
+The model of the figure took 23 minutes on one CPU core, with PyTorch 2.16.0 and Stable-Baselines3 2.9.2. The result goes to `models/ppo_mm.zip`, in the place of the model of the figure. To keep that one use `--output models/new`. A second training on the same server, with the same versions and the same seed, gave the same model. With other versions the same seed gives another model, so the numbers above will not come back.
 
 </details>
 

@@ -20,7 +20,11 @@ class Quote:
 
 @dataclass
 class AgentState:
-    """Observable state for the market making agent."""
+    """Observable state for the market making agent.
+
+    The book is read before the agent's quotes are cancelled, so best_bid, best_ask, spread and
+    order_imbalance still count the agent's own orders of the step before.
+    """
 
     mid_price: float
     best_bid: float | None

@@ -225,7 +225,7 @@ def main():
     print("=" * 60)
 
     # Run A-S agent
-    # With annualized vol ~0.007, gamma=50.0 and kappa=50.0 give spreads
+    # With annualized vol ~0.013, gamma=50.0 and kappa=50.0 give spreads
     # of ~0.03 (3 ticks), which is competitive with the simulated order book
     print(f"\nRunning Avellaneda-Stoikov agent ({args.n_steps} steps)...")
     as_agent = AvellanedaStoikovAgent(
