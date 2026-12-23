@@ -3,6 +3,7 @@
 
     pip install -e ".[rl]" fonttools brotli
     python .github/readme/draw.py Archivo-Variable.woff2
+    python .github/readme/draw.py Archivo-Variable.woff2 0 1 2    # other seeds: numbers, no figures
 
 A README cannot load a font, so the text is set as outlines of Archivo (SIL Open Font License,
 https://github.com/Omnibus-Type/Archivo). Each figure comes in light and dark, for a wide and for
@@ -40,7 +41,7 @@ THEMES = {
 
 at_once = collections.Counter()  # trades an agent makes the moment its own order arrives
 cost = collections.Counter()  # what those trades cost against the market price of their step
-MARKET = GarchProcess(GarchConfig(seed=42)).generate(STEPS)
+market = []  # the price at each step of the run
 process = MatchingEngine.process_order
 
 
@@ -48,12 +49,15 @@ def counted(engine, side, price, quantity, agent_id, order_type):
     order_id, fills = process(engine, side, price, quantity, agent_id, order_type)
     at_once[agent_id] += len(fills)
     for fill in fills:
-        worse = fill.price - MARKET[int(engine.time)]
+        worse = fill.price - market[int(engine.time)]
         cost[agent_id] += fill.quantity * (worse if side == Side.BID else -worse)
     return order_id, fills
 
 
-def replay():
+def replay(seed=42):
+    at_once.clear()
+    cost.clear()
+    market[:] = GarchProcess(GarchConfig(seed=seed)).generate(STEPS)
     MatchingEngine.process_order = counted
     formula = AvellanedaStoikovAgent(ASConfig(gamma=50.0, kappa=50.0), "formula", max_inventory=50)
     ppo = RLMarketMaker(RLConfig(), "ppo", max_inventory=50)
@@ -62,7 +66,7 @@ def replay():
     runs = {}
     for agent in (formula, ppo, chance):
         name = agent.agent_id
-        run = runs[name] = run_agent_simulation(agent, n_steps=STEPS, seed=42)
+        run = runs[name] = run_agent_simulation(agent, n_steps=STEPS, seed=seed)
         held, profit = run["inventory_series"], run["pnl_series"]
         print(
             f"{name}: profit {profit[-1]:.2f}, {run['n_fills']} trades, {at_once[name]} at once "
@@ -138,7 +142,7 @@ def held(c, narrow):
     w, foot, size, x, y, out = frame(
         c, narrow, "Units held", 12, -54, (10, 0, -25, -50), 250 if narrow else 280, 2
     )
-    out += stroke(steps(RUNS["ppo"]["inventory_series"], x, y), c["rest"], 1.3)
+    out += stroke(steps(RUNS["ppo"]["inventory_series"], x, y), c["rest"], 1.8)
     out += stroke(steps(RUNS["formula"]["inventory_series"], x, y), c["ink"], 2.6)
     key = [("formula", "The formula", c["ink"], 2.6), ("ppo", "PPO", c["rest"], 1.8)]
     if narrow:
@@ -162,7 +166,7 @@ def held(c, narrow):
 def profit(c, narrow):
     """profit of the two, and of an agent that quotes at random"""
     w, foot, size, x, y, out = frame(
-        c, narrow, "Profit", 0.6, -20, (0, -10, -20), 250 if narrow else 280, 92 if narrow else 150
+        c, narrow, "Profit", 1, -40, (0, -20, -40), 250 if narrow else 280, 124 if narrow else 150
     )
     lines = [
         ("ppo", "PPO", c["rest"], 2.6, ""),
@@ -173,16 +177,17 @@ def profit(c, narrow):
         values = RUNS[name]["pnl_series"]
         out += stroke(curve(values, x, y), colour, width, extra)
         end = y(values[-1]) + size * 0.33
-        if narrow:
-            out += SANS.set(label, w, end - size * 0.55, size, c["ink"], 1)
-            out += BOLD.set(f"{values[-1]:.2f}", w, end + size * 0.55, size, c["ink"], 1)
-        else:
-            out += SANS.set(label, x(STEPS) + 12, end, size, c["ink"])
-            out += BOLD.set(f"{values[-1]:.2f}", w, end, size, c["ink"], 1)
+        out += SANS.set(label, x(STEPS) + (6 if narrow else 12), end, size, c["ink"])
+        out += BOLD.set(f"{values[-1]:.2f}", w, end, size, c["ink"], 1)
     return w, foot + 6, out
 
 
 if __name__ == "__main__":
+    for seed in map(int, sys.argv[2:]):
+        print(f"seed {seed}")
+        replay(seed)
+    if sys.argv[2:]:
+        sys.exit()
     SANS, BOLD = Face(500), Face(600)
     RUNS = replay()
     for draw in (held, profit):
