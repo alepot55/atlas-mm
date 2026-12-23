@@ -1,1 +1,1 @@
-"""Formal verification of order book and market making invariants using Z3."""
+"""Z3 checks on a simplified model of the order book and of the formula."""

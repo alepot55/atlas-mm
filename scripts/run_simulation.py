@@ -1,7 +1,7 @@
 """Main simulation entry point.
 
-Runs Avellaneda-Stoikov and RL (random policy) agents side-by-side,
-computes metrics, and generates plots.
+Runs the Avellaneda-Stoikov and PPO agents side-by-side, computes
+metrics, and generates plots. Without a trained model PPO quotes at random.
 """
 
 from __future__ import annotations
@@ -76,15 +76,7 @@ def run_agent_simulation(
             )
 
     for step in range(n_steps):
-        # Cancel previous quotes
-        if bid_order_id is not None:
-            engine.cancel(bid_order_id)
-            bid_order_id = None
-        if ask_order_id is not None:
-            engine.cancel(ask_order_id)
-            ask_order_id = None
-
-        # Compute volatility estimate (annualized)
+        # Volatility estimate, per step and annualized
         history = price_proc._history
         if len(history) > 20:
             returns = np.diff(np.log(history[-21:]))
@@ -93,7 +85,7 @@ def run_agent_simulation(
             # dt ~ 1/(252*6.5*3600), so steps_per_year ~ 252*6.5*3600
             vol = per_step_vol * np.sqrt(252 * 6.5 * 3600)
         else:
-            vol = 0.02
+            vol = per_step_vol = 0.02
 
         # Order imbalance
         book_state = engine.book.get_book_state(depth=5)
@@ -113,12 +105,21 @@ def run_agent_simulation(
             unrealized_pnl=agent.inventory * mid,
             realized_pnl=agent._realized_pnl,
             volatility_estimate=vol,
+            volatility_per_step=per_step_vol,
             order_imbalance=imbalance,
             time_remaining=1.0 - step / n_steps,
             step=step,
         )
 
         quote = agent.quote(state)
+
+        # Cancel previous quotes. The state above still has them in the book, as in training
+        if bid_order_id is not None:
+            engine.cancel(bid_order_id)
+            bid_order_id = None
+        if ask_order_id is not None:
+            engine.cancel(ask_order_id)
+            ask_order_id = None
 
         if quote is not None:
             n_quotes += 1
@@ -183,15 +184,14 @@ def run_agent_simulation(
                 agent_id=ev.agent_id,
                 order_type=ev.order_type,
             )
+            # A resting order can fill in parts: keep its id until it is cancelled
             for f in fills:
                 if f.bid_order_id == bid_order_id:
                     agent.on_fill(Side.BID, f.price, f.quantity)
                     n_fills += 1
-                    bid_order_id = None
                 if f.ask_order_id == ask_order_id:
                     agent.on_fill(Side.ASK, f.price, f.quantity)
                     n_fills += 1
-                    ask_order_id = None
 
         engine.advance_time(1.0)
 

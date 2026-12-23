@@ -30,10 +30,11 @@ class AgentState:
     cash: float  # accumulated cash from trades
     unrealized_pnl: float  # inventory * (mid_price - avg_entry_price)
     realized_pnl: float  # total realized PnL
-    volatility_estimate: float  # recent volatility
+    volatility_estimate: float  # recent volatility, annualized
     order_imbalance: float  # (bid_volume - ask_volume) / total_volume at top N levels
     time_remaining: float  # fraction of session remaining [0, 1]
     step: int  # current simulation step
+    volatility_per_step: float = 0.02  # the same volatility per step, as PPO is trained on
 
 
 class MarketMakingAgent(ABC):

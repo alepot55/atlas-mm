@@ -1,4 +1,4 @@
-"""Run formal verification checks and print results."""
+"""Run the four Z3 checks on the simplified model and print the results."""
 
 from atlas_mm.verification.properties import OrderBookVerifier
 
@@ -8,8 +8,9 @@ def main():
     results = verifier.verify_all()
 
     print("\n" + "=" * 70)
-    print("FORMAL VERIFICATION RESULTS")
+    print("Z3 CHECKS ON A SIMPLIFIED MODEL")
     print("=" * 70)
+    print("The model is written by hand in properties.py. It is not the code of the engine.")
 
     all_pass = True
     for r in results:
@@ -23,7 +24,7 @@ def main():
             all_pass = False
 
     print("\n" + "=" * 70)
-    print(f"{'ALL PROPERTIES VERIFIED' if all_pass else 'SOME PROPERTIES FAILED'}")
+    print(f"{'ALL FOUR HOLD IN THE MODEL' if all_pass else 'SOME PROPERTIES FAILED'}")
     print("=" * 70 + "\n")
 
 

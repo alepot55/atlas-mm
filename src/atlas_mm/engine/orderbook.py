@@ -21,7 +21,7 @@ class PriceLevel:
 class OrderBook:
     """L2 Order Book with price-time priority.
 
-    Invariants (enforced and verified):
+    Invariants:
     1. best_bid < best_ask (no crossed book) -- unless book is empty on one side
     2. Orders at the same price level are filled FIFO
     3. All prices are multiples of tick_size
