@@ -66,19 +66,20 @@ class RLMarketMaker(MarketMakingAgent):
         self._model = PPO.load(path)
 
     def state_to_obs(self, state: AgentState) -> np.ndarray:
-        """Convert AgentState to observation vector for the RL model."""
-        return np.array(
+        """The observation of MarketMakingEnv: same units, same limits."""
+        obs: np.ndarray = np.array(
             [
                 self.inventory / self.max_inventory,  # [-1, 1]
-                state.volatility_estimate / 0.02,  # normalized to baseline
+                state.volatility_per_step / 0.02,  # normalized to baseline
                 (state.spread or 0.02) / self.tick_size,  # spread in ticks
                 state.time_remaining,  # [0, 1]
                 state.order_imbalance,  # [-1, 1]
                 (self.cash + self.inventory * state.mid_price)
                 / state.mid_price,  # normalized PnL
-            ],
-            dtype=np.float32,
+            ]
         )
+        low, high = [-1, 0, 0, 0, -1, -10], [1, 10, 100, 1, 1, 10]
+        return obs.clip(low, high).astype(np.float32)
 
     def quote(self, state: AgentState) -> Quote | None:
         if self._model is None:

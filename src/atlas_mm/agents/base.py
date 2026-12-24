@@ -20,7 +20,11 @@ class Quote:
 
 @dataclass
 class AgentState:
-    """Observable state for the market making agent."""
+    """Observable state for the market making agent.
+
+    The book is read before the agent's quotes are cancelled, so best_bid, best_ask, spread and
+    order_imbalance still count the agent's own orders of the step before.
+    """
 
     mid_price: float
     best_bid: float | None
@@ -30,10 +34,11 @@ class AgentState:
     cash: float  # accumulated cash from trades
     unrealized_pnl: float  # inventory * (mid_price - avg_entry_price)
     realized_pnl: float  # total realized PnL
-    volatility_estimate: float  # recent volatility
+    volatility_estimate: float  # recent volatility, annualized
     order_imbalance: float  # (bid_volume - ask_volume) / total_volume at top N levels
     time_remaining: float  # fraction of session remaining [0, 1]
     step: int  # current simulation step
+    volatility_per_step: float = 0.02  # the same volatility per step, as PPO is trained on
 
 
 class MarketMakingAgent(ABC):

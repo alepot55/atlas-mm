@@ -1,7 +1,7 @@
-"""Formal verification of order book and market making invariants using Z3.
+"""Z3 checks on a simplified model of the order book and of the formula.
 
-Proves mathematical properties that must hold for ALL possible inputs,
-not just tested cases. This is the key differentiator of this project.
+The model is written by hand in this file. It does not read the code of the engine or of the
+agents, so a property proved here holds for every input of the model, not for the engine.
 """
 
 from __future__ import annotations
@@ -35,10 +35,10 @@ class VerificationResult:
 
 
 class OrderBookVerifier:
-    """Formally verify properties of the order book and market making logic.
+    """Check four properties of the model.
 
-    Each method attempts to prove a property holds for ALL possible
-    inputs. If the property fails, a concrete counterexample is returned.
+    Each method attempts to prove a property for ALL possible inputs of
+    the model. If the property fails, a concrete counterexample is returned.
     """
 
     def verify_no_crossed_book(self) -> VerificationResult:
@@ -111,7 +111,10 @@ class OrderBookVerifier:
                 property_name="no_crossed_book",
                 holds=True,
                 solver_time_ms=elapsed,
-                description="Proved: matching engine never produces a crossed book.",
+                description=(
+                    "After one limit order, the best bid stays below the best ask. If the order "
+                    "trades, the result is an assumption of the model."
+                ),
             )
         elif result == sat:
             model = solver.model()
@@ -120,7 +123,7 @@ class OrderBookVerifier:
                 holds=False,
                 counterexample={str(d): str(model[d]) for d in model.decls()},
                 solver_time_ms=elapsed,
-                description="COUNTEREXAMPLE FOUND: book can become crossed.",
+                description="Counterexample: the book of the model can become crossed.",
             )
         else:
             return VerificationResult(
@@ -179,7 +182,10 @@ class OrderBookVerifier:
                 property_name="as_spread_positive",
                 holds=True,
                 solver_time_ms=elapsed,
-                description="Proved: A-S optimal spread is always positive for valid parameters.",
+                description=(
+                    "The ask of the formula is above its bid, before rounding, for every positive "
+                    "setting. ln(x) > 0 for x > 1 is an axiom."
+                ),
             )
         else:
             model = solver.model() if result == sat else None
@@ -232,7 +238,9 @@ class OrderBookVerifier:
                 property_name="as_inventory_mean_reversion",
                 holds=True,
                 solver_time_ms=elapsed,
-                description="Proved: A-S reservation price always pushes inventory toward zero.",
+                description=(
+                    "Holding units, the formula lowers its middle price. Owing units, it raises it."
+                ),
             )
         else:
             model = solver.model() if result == sat else None
@@ -279,7 +287,10 @@ class OrderBookVerifier:
                 property_name="price_time_priority",
                 holds=True,
                 solver_time_ms=elapsed,
-                description="Proved: Better-priced orders always fill before worse-priced orders.",
+                description=(
+                    "The better price fills first. This is a rule of the model, so the check only "
+                    "rules out a contradiction."
+                ),
             )
         else:
             model = solver.model() if result == sat else None

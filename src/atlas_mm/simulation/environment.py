@@ -203,16 +203,15 @@ class MarketMakingEnv(gym.Env):
                 agent_id=ev.agent_id,
                 order_type=ev.order_type,
             )
-            # Check if any fills hit our resting orders
+            # Check if any fills hit our resting orders. An order can fill in parts:
+            # keep its id until it is cancelled
             for f in fills:
                 if f.bid_order_id == self._bid_order_id:
                     self._inventory += f.quantity
                     self._cash -= f.price * f.quantity
-                    self._bid_order_id = None
                 if f.ask_order_id == self._ask_order_id:
                     self._inventory -= f.quantity
                     self._cash += f.price * f.quantity
-                    self._ask_order_id = None
 
         self.engine.advance_time(1.0)
         self._step_count += 1

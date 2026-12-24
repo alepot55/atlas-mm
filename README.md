@@ -1,205 +1,309 @@
 # atlas-mm
 
-**Limit Order Book Simulator with Formally Verified Market Making**
+A small simulated exchange in Python, and two market makers on it: programs that keep offering to buy and to sell, to earn the gap between their two prices. One follows a formula, the other was trained with reinforcement learning (PPO).
 
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
-![Z3 Verified](https://img.shields.io/badge/Z3-Formally%20Verified-green)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
-![Tests](https://img.shields.io/badge/Tests-85%20passed-brightgreen)
+<p><picture>
+  <source media="(min-width: 1100px) and (prefers-color-scheme: dark)" srcset=".github/readme/held-wide-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/held-narrow-dark.svg">
+  <source media="(min-width: 1100px)" srcset=".github/readme/held-wide-light.svg">
+  <img src=".github/readme/held-narrow-light.svg" width="100%" alt="Units held at each of 5,000 steps of the same market. The formula stays at 0 for 1,594 steps, falls to minus 41, comes back near 0 and ends at minus 51, with 370 trades. PPO goes back and forth between 0 and 5 for 1,500 steps, falls to minus 30 and stays there, with 2,488 trades.">
+</picture></p>
 
----
+Units held during one run, below zero when more were sold than bought. The further from zero, the more a change in price can cost. The grey block is PPO buying 5 units at one step and selling them at the next. The formula holds 5 units or fewer for 86 percent of the run, PPO for 39. In this run both lose money: the formula 1.51 and PPO 37.67, where one unit costs about 100. An agent that picks its prices at random loses 5.70. PPO trained again with [another seed](#ppo-ends-between--002-and--6540-depending-on-the-seed-of-its-training) loses 0.02.
 
-## The Problem
+## Try it
 
-Market makers continuously quote bid and ask prices, profiting from the spread while managing **inventory risk** (adverse price moves on accumulated positions) and **adverse selection** (informed traders picking off stale quotes). Optimal market making requires balancing tighter spreads (more fills, more revenue) against wider spreads (less adverse selection risk) while dynamically adjusting for inventory and volatility.
-
-## The Approach
-
-**atlas-mm** tackles this with three components:
-
-1. **Limit Order Book Engine** -- A from-scratch L2 order book with price-time priority matching, supporting limit orders, market orders, and cancellations. Pure Python throughput: **~134K orders/sec**.
-2. **Avellaneda-Stoikov vs RL Comparison** -- The analytical optimal market making model (Avellaneda & Stoikov, 2008) as a baseline, compared against a PPO-based reinforcement learning agent trained for 500K timesteps in a Gymnasium environment with GARCH(1,1) price dynamics.
-3. **Z3 Formal Verification** -- Mathematical proofs (not just tests) that critical invariants hold for *all* possible inputs: no crossed book, positive spreads, inventory mean-reversion, and price-time priority.
-
-## Results
-
-### Performance Comparison (5,000 steps, seed=42)
-
-| Metric | Avellaneda-Stoikov | RL Agent (PPO) |
-|---|---|---|
-| Total PnL | -1.69 | -19.23 |
-| Sharpe Ratio | -25.03 | -441.61 |
-| Max Drawdown | 2.99 | 19.23 |
-| Inventory Std | 7.19 | 22.40 |
-| Total Fills | 284 | 1,424 |
-| Fill Rate | 5.68% | 28.48% |
-| Mean Spread | 0.0324 | 0.0514 |
-| PnL/Trade | -0.0060 | -0.0135 |
-
-The A-S agent demonstrates superior risk management across all metrics. The RL agent trained with PPO (500K timesteps) learns a non-trivial policy -- it controls inventory better than a random baseline (std 22.40 vs 40.97 for random) and quotes adaptive spreads -- but does not outperform the analytical optimum. This is expected: A-S computes the closed-form solution under its model assumptions, while PPO must discover the strategy from noisy reward signals dominated by stochastic price moves (explained variance ~0 throughout training). A structured reward decomposition separating spread capture from inventory mark-to-market would likely close the gap.
-
-### Cumulative PnL
-
-![PnL Comparison](assets/pnl_comparison.png)
-
-### Inventory Distribution
-
-![Inventory Distribution](assets/inventory_distribution.png)
-
-### Spread Dynamics vs Volatility
-
-![Spread Dynamics](assets/spread_dynamics.png)
-
-### Metrics Comparison
-
-![Metrics Comparison](assets/metrics_comparison.png)
-
-### Formal Verification
-
-| Property | Status | Time |
-|---|---|---|
-| No crossed book | PROVED | 2.2ms |
-| A-S spread always positive | PROVED | 5.7ms |
-| A-S inventory mean-reversion | PROVED | 2.1ms |
-| Price-time priority | PROVED | 0.4ms |
-
-All 4 properties verified for **all possible inputs** using the Z3 SMT solver.
-
-### Engine Benchmark
-
-| Metric | Value |
-|---|---|
-| Throughput | 134K orders/sec |
-| Orders processed | 100,000 |
-| Fill ratio | 50.1% |
-
-> Pure Python implementation. Bottleneck: dict lookup for price levels and linear scan for sorted insertion. A Cython/CUDA implementation would target >10M orders/sec with parallel price-level matching on GPU ([#2](https://github.com/alepot55/atlas-mm/issues/2)).
-
-## Architecture
-
-```
-atlas-mm/
-├── src/atlas_mm/
-│   ├── engine/              # Order book + matching engine
-│   │   ├── orders.py        # Order/Fill/Cancel dataclasses
-│   │   ├── orderbook.py     # L2 book with price-time priority
-│   │   └── matching.py      # Engine orchestrator
-│   ├── simulation/          # Market simulation
-│   │   ├── price_process.py # GBM + GARCH(1,1) price dynamics
-│   │   ├── flow_generator.py# Poisson order flow generation
-│   │   ├── environment.py   # Gymnasium RL environment
-│   │   └── agents_zoo.py    # Background agents (noise, momentum, mean-rev)
-│   ├── agents/              # Market making strategies
-│   │   ├── base.py          # Abstract agent interface
-│   │   ├── avellaneda_stoikov.py  # Analytical optimal MM
-│   │   └── rl_agent.py      # PPO-based RL agent
-│   ├── verification/        # Formal verification
-│   │   └── properties.py    # Z3 proofs of book invariants
-│   └── evaluation/          # Performance analysis
-│       ├── metrics.py       # PnL, Sharpe, drawdown, fill rate
-│       └── visualization.py # Publication-quality plots
-├── scripts/
-│   ├── run_simulation.py    # Main entry point
-│   ├── train_rl.py          # RL training with SB3
-│   ├── run_verification.py  # Z3 verification runner
-│   └── benchmark_engine.py  # Engine throughput benchmark
-└── tests/                   # 85 tests across all modules
-```
-
-## Quick Start
-
-### Installation
+It needs Python 3.11 or later, and no GPU.
 
 ```bash
-git clone https://github.com/alepot55/atlas-mm.git
+git clone https://github.com/alepot55/atlas-mm
 cd atlas-mm
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-```
 
-### Run Simulation
+# 90 passed
+pytest -q
 
-```bash
-python scripts/run_simulation.py
-```
-
-Generates 4 plots in `assets/` and prints a metrics comparison table. If a trained model exists at `models/ppo_mm.zip`, the RL agent uses it; otherwise falls back to a random policy.
-
-### Run Formal Verification
-
-```bash
+# the four checks with Z3
 python scripts/run_verification.py
 ```
 
-### Run Tests
+The runs of the figures load the trained model, which needs PyTorch:
 
 ```bash
-pytest -v
+# on Linux: the smaller build, without CUDA
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+pip install -e ".[rl]"
+python scripts/run_simulation.py --output-dir results
 ```
 
-### Train RL Agent (requires PyTorch)
+This takes about half a minute, prints the first two rows of the table below and draws four plots in `results/`.
+
+## PPO ends between -0.02 and -65.40, depending on the seed of its training
+
+<p><picture>
+  <source media="(min-width: 1100px) and (prefers-color-scheme: dark)" srcset=".github/readme/profit-wide-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/profit-narrow-dark.svg">
+  <source media="(min-width: 1100px)" srcset=".github/readme/profit-wide-light.svg">
+  <img src=".github/readme/profit-narrow-light.svg" width="100%" alt="Profit over the same 5,000 steps. The formula ends at minus 1.51, the agent with random prices at minus 5.70. PPO is at minus 37.27 after 1,500 steps and ends at minus 37.67.">
+</picture></p>
+
+| Seed 42 | Profit | Trades | Units held, std. dev. |
+| --- | --- | --- | --- |
+| Formula | -1.51 | 370 | 7.27 |
+| PPO | -37.67 | 2,488 | 15.17 |
+| Random | -5.70 | 688 | 42.49 |
+
+PPO was trained for 500,000 steps. Its reward is the change in profit minus a penalty for the units it holds. In this run the penalty averages 5.23 per step and the profit moves by about 0.02, so the units it holds weigh far more than the money it loses. The units of the formula would cost it 0.62 per step.
+
+It holds fewer units than the random agent, and trades 3.6 times as often. The buying and selling of 5 units fills most of its first 1,500 steps, and by then it has lost 37.27. After step 2,477 it makes no more trades.
+
+In 2,479 of its 2,488 trades its order met an offer that was already there. Compared with the market price of the moment, those trades cost it 38.55. The random agent made 653 of them, for 6.52.
+
+**Another seed gives another PPO.** The figures show the training with seed 42, the default of the script. The seed sets the four price histories PPO is trained on, and its random numbers. These are four trainings with the same settings, each run on the market of the figures and on ten more, seeds 0 to 9. Profit and trades are on the market of the figures:
+
+| Training | Profit | Trades | Ahead of random |
+| --- | --- | --- | --- |
+| Seed 42 | -37.67 | 2,488 | 0 of 11 |
+| Seed 100 | -65.40 | 4,250 | 0 of 11 |
+| Seed 200 | -0.55 | 186 | 11 of 11 |
+| Seed 300 | -0.02 | 59 | 10 of 11 |
+
+The more a model trades there, the more it loses. With seeds 200 and 300 PPO ends ahead of the formula too, in 7 of the 11 runs each. With the other two it never does. The formula ends ahead of the random agent in 8 of the 11. The profit of each run is [in the reference](#reference).
+
+The first published run, of February 2026, counted 284 of the 358 trades of the formula, and gave PPO the volatility in other units than in training. PPO was trained and the runs were done again in December 2026. The old run ended at -1.69 for the formula, -19.23 for PPO and -5.78 for random. On the corrected simulation the old model of PPO ends at -6.81.
+
+## What Z3 checks
+
+Z3 is a solver that can prove a statement for every input. Here it proves four statements about a simplified model, written by hand in [properties.py](src/atlas_mm/verification/properties.py). It does not read the code of the engine.
+
+| Statement | What the check covers |
+| --- | --- |
+| The best offer to buy stays below the best offer to sell | One order at a fixed price arrives. If it does not trade, Z3 works out the result. If it trades, the result is written into the model |
+| The formula sells above the price at which it buys | Every positive setting, before the prices are rounded to the cent. It takes as given that the logarithm of a number above 1 is positive |
+| Holding units, the formula lowers its prices. Owing units, it raises them | Every positive setting, before rounding. This does not bring the units back to zero: the run above ends at -51 |
+| The better price trades first | It is written into the model as a rule, so the check only rules out a contradiction |
+
+The model has no cancellations, no orders without a price limit and no queue of orders at the same price. The engine has all three, and 23 of the 90 tests are on it.
+
+## Limits
+
+- **PPO was trained on four price histories**, repeated until the end. For the model of the figures they are seeds 42 to 45, so the first 3,000 prices of the figures are among them.
+- **PPO hardly sees the volatility.** It gets the volatility per step, divided by 0.02, which is a value per year. After the first 20 steps the result is about 0.0003. With 0 in its place the model of the figures makes the same choices, on seeds 42, 0 and 5.
+- **Nobody in the run trades on what the price is doing.** `MomentumTrader` should, but it waits for a move of 0.1 percent in 20 steps. The largest one is 0.01 percent, so it never trades.
+- **The orders of the other traders are never cancelled**, because `cancel_rate` has no effect. When the formula's run ends, 46,115 orders are waiting.
+- **The engine is plain Python**: 134,000 orders per second when it was measured in February 2026, and between 114,000 and 196,000 on a shared server in December. `python scripts/benchmark_engine.py` measures it on your machine.
+
+## Reference
+
+<details>
+<summary>The runs on seeds 0 to 9</summary>
+<br>
+
+Profit at the end of each run. The seed of the run fixes the prices and the orders of the other traders. PPO is the model of the figures. `python scripts/run_simulation.py --seed 0 --output-dir results` gives the formula and PPO.
+
+| Seed of the run | Formula | PPO | Random |
+| --- | --- | --- | --- |
+| 0 | -3.49 | -62.89 | -5.33 |
+| 1 | 0.38 | -79.60 | -6.57 |
+| 2 | -4.02 | -43.61 | -3.18 |
+| 3 | -3.33 | -93.35 | -7.41 |
+| 4 | 1.62 | -73.02 | -8.94 |
+| 5 | -4.48 | -63.86 | -2.31 |
+| 6 | -2.85 | -56.51 | -3.58 |
+| 7 | -0.51 | -98.36 | -11.02 |
+| 8 | -10.40 | -45.79 | -4.80 |
+| 9 | -0.68 | -73.03 | -10.30 |
+
+PPO from the other three trainings, on the same runs:
+
+| Seed of the run | Trained with 100 | With 200 | With 300 |
+| --- | --- | --- | --- |
+| 42 | -65.40 | -0.55 | -0.02 |
+| 0 | -62.92 | -1.61 | -1.03 |
+| 1 | -91.13 | -2.43 | -2.90 |
+| 2 | -55.58 | 0.48 | 0.53 |
+| 3 | -98.04 | -2.54 | -16.06 |
+| 4 | -104.68 | 0.89 | 0.49 |
+| 5 | -69.00 | 0.84 | 0.59 |
+| 6 | -63.13 | 0.65 | 1.30 |
+| 7 | -119.96 | -1.06 | -0.02 |
+| 8 | -60.18 | -1.04 | -0.24 |
+| 9 | -93.61 | -3.20 | -3.27 |
+
+These three models are not in the repository. This trains one and runs it:
+
+```bash
+python scripts/train_rl.py --seed 200 --output other/models/ppo_mm
+cd other
+python ../scripts/run_simulation.py --output-dir .
+```
+
+</details>
+
+<details>
+<summary>Use the order book from Python</summary>
+<br>
+
+```python
+from atlas_mm.engine.matching import MatchingEngine
+from atlas_mm.engine.orders import OrderType, Side
+
+engine = MatchingEngine(tick_size=0.01)
+first, _ = engine.process_order(Side.ASK, 100.02, 5, "ann")
+engine.process_order(Side.ASK, 100.01, 5, "bob")
+engine.process_order(Side.BID, 99.99, 5, "cat")
+
+# dan buys 8 at any price: 5 from the better offer, 3 from the next
+_, fills = engine.process_order(Side.BID, None, 8, "dan", OrderType.MARKET)
+print([(fill.price, fill.quantity) for fill in fills])
+# [(100.01, 5), (100.02, 3)]
+
+engine.cancel(first)
+print(engine.book.get_book_state(depth=5))
+# {'bids': [(99.99, 5)], 'asks': [], 'mid_price': None, 'spread': None}
+```
+
+The best price trades first, and at the same price the oldest order. Prices are rounded to `tick_size`. An order at any price trades what it can, and the rest is dropped.
+
+</details>
+
+<details>
+<summary>Write your own market maker</summary>
+<br>
+
+A market maker is a class with a `quote` method. It gets the state of the market and returns its two prices and quantities. `state` also has `best_bid`, `best_ask`, `order_imbalance`, `volatility_estimate` and `time_remaining`. The first three still count your own orders of the step before. Save this in the folder of the repository:
+
+```python
+import sys
+
+sys.path.insert(0, "scripts")
+from run_simulation import run_agent_simulation
+
+from atlas_mm.agents.base import MarketMakingAgent, Quote
+
+
+class TwoCents(MarketMakingAgent):
+    """Buys two cents below the market price, sells two cents above it."""
+
+    def quote(self, state):
+        bid = self.snap_to_tick(state.mid_price - 0.02)
+        ask = self.snap_to_tick(state.mid_price + 0.02)
+        buy = 5 if self.inventory < self.max_inventory else 0
+        sell = 5 if self.inventory > -self.max_inventory else 0
+        return Quote(bid, ask, bid_quantity=buy, ask_quantity=sell)
+
+
+run = run_agent_simulation(TwoCents("two-cents", max_inventory=50), n_steps=5000, seed=42)
+print(run["n_fills"], "trades, profit", round(run["pnl_series"][-1], 2))
+print("units at the end:", run["inventory_series"][-1])
+```
+
+```
+15 trades, profit 2.08
+units at the end: -50
+```
+
+It trades 15 times and earns a little on the market where the other three lose. It ends at its limit of 50 units.
+
+</details>
+
+<details>
+<summary>The formula and its settings</summary>
+<br>
+
+The formula is the one of Avellaneda and Stoikov, from 2008.
+
+```
+middle = price - held * gamma * sigma^2 * tau
+spread = gamma * sigma^2 * tau + (2 / gamma) * ln(1 + gamma / kappa)
+```
+
+It buys at `middle - spread / 2` and sells at `middle + spread / 2`, rounded to the cent.
+
+| Name | What it is | In the run |
+| --- | --- | --- |
+| `gamma` | how much it dislikes holding units | 50 |
+| `kappa` | how fast the chance of a trade falls with the distance from the price | 50 |
+| `sigma` | volatility over the last 20 steps, per year | median 0.0126 |
+| `tau` | share of the run that is left | from 1 to 0 |
+
+Holding 10 units at the start of the run, it lowers both prices by 8 cents. The shift shrinks with `tau`. In the last 150 steps it is under half a cent, while prices are rounded to the cent, and the units go from -1 to -51.
+
+It offers 5 units on each side and stops buying at 50 units, or selling at -50. PPO and the random agent have the same limits. The limit is checked before an order of 5 is sent, so the random agent reaches 53.
+
+</details>
+
+<details>
+<summary>What PPO sees and does, and how to train it</summary>
+<br>
+
+| PPO | |
+| --- | --- |
+| It sees | units held, volatility per step, gap between the best offers, time left, balance of the orders in the five best prices of each side, profit |
+| It chooses | the distance of its prices from the market price, 1 to 5 cents, and a shift of both, -2 to 2 cents |
+| Reward per step | change in profit - 0.01 x units held^2 |
+| At the end | a penalty of about 0.10 for each unit held |
+
+[environment.py](src/atlas_mm/simulation/environment.py) is a Gymnasium environment, `MarketMakingEnv`, with these settings in `EnvConfig`.
 
 ```bash
 pip install -e ".[rl]"
 python scripts/train_rl.py --timesteps 500000
 ```
 
-### Benchmark Matching Engine
+The model of the figure took 23 minutes on one CPU core, with PyTorch 2.16.0 and Stable-Baselines3 2.9.2. The result goes to `models/ppo_mm.zip`, in the place of the model of the figure. To keep that one use `--output models/new`. A second training on the same server, with the same versions and the same seed, gave the same model. With other versions the same seed gives another model, so the numbers above will not come back.
+
+</details>
+
+<details>
+<summary>Commands and files</summary>
+<br>
+
+| In `scripts` | What it does |
+| --- | --- |
+| `run_simulation.py` | Runs the formula and PPO on the same market. Takes `--n-steps` (5000), `--seed` (42) and `--output-dir` (`assets`) |
+| `run_verification.py` | Runs the four checks with Z3 |
+| `benchmark_engine.py` | Times 100,000 orders |
+| `train_rl.py` | Trains PPO. Takes `--timesteps` (500000), `--n-envs` (4), `--seed` (42) and `--output` |
+
+`run_simulation.py` looks for `models/ppo_mm.zip` in the current folder, and picks prices at random if there is none. This is how the third row of the table is made, and it needs no PyTorch:
 
 ```bash
-python scripts/benchmark_engine.py
+cd results
+python ../scripts/run_simulation.py --output-dir .
 ```
 
-## How It Works
+| Folder in `src/atlas_mm` | What is there |
+| --- | --- |
+| `engine` | the order book and the matching |
+| `simulation` | the price (a random walk with GARCH volatility), the orders of the other traders, the training environment |
+| `agents` | the formula and PPO |
+| `verification` | the four checks |
+| `evaluation` | the metrics and the plots |
 
-### Avellaneda-Stoikov Model
+[draw.py](.github/readme/draw.py) replays the three runs, prints their numbers and draws the two figures. With seeds after the font it prints the numbers of those runs.
 
-The A-S model computes a **reservation price** and **optimal spread** analytically:
+</details>
 
-```
-reservation_price = s - q * gamma * sigma^2 * tau
-optimal_spread = gamma * sigma^2 * tau + (2/gamma) * ln(1 + gamma/kappa)
-```
+<details>
+<summary>References and citation</summary>
+<br>
 
-Where `s` is mid-price, `q` is inventory, `gamma` is risk aversion, `sigma` is volatility, `tau` is time remaining, and `kappa` is order arrival intensity.
-
-**Key insight:** The reservation price shifts *away* from mid when inventory is non-zero. A long position (q > 0) lowers the reservation price, making the ask more attractive and encouraging inventory reduction.
-
-### RL Formulation
-
-The RL agent uses PPO with:
-- **State:** inventory, volatility, spread, time remaining, order imbalance, PnL (6 features)
-- **Action:** discrete spread level (1-5 ticks) and skew level (-2 to +2 ticks)
-- **Reward:** `step_pnl - lambda * inventory^2` with terminal inventory penalty
-
-### Formal Verification
-
-Z3 SMT solver proves properties hold for *all* parameter combinations, not just tested cases:
-- **No crossed book:** After any matching operation, best_bid < best_ask
-- **Positive spread:** A-S spread formula is strictly positive for all valid parameters
-- **Mean reversion:** Reservation price always pushes quotes toward inventory reduction
-- **Price priority:** Better-priced orders always fill first
-
-## References
-
-1. Avellaneda, M., & Stoikov, S. (2008). *High-frequency trading in a limit order book.* Quantitative Finance, 8(3), 217-224.
-2. Gueant, O., Lehalle, C. A., & Fernandez-Tapia, J. (2013). *Dealing with the inventory risk: a solution to the market making problem.* Mathematics and Financial Economics, 7(4), 477-507.
-3. Spooner, T., Fearnley, J., Savani, R., & Koukorinis, A. (2018). *Market making via reinforcement learning.* AAMAS 2018.
-
-## License
-
-MIT
-
-## Author
-
-Alessandro Potenza ([ap.alessandro.potenza@gmail.com](mailto:ap.alessandro.potenza@gmail.com))
-
-## Citation
+- M. Avellaneda and S. Stoikov (2008). High-frequency trading in a limit order book. Quantitative Finance, 8(3), 217-224.
+- O. Guéant, C.-A. Lehalle and J. Fernandez-Tapia (2013). Dealing with the inventory risk: a solution to the market making problem. Mathematics and Financial Economics, 7(4), 477-507.
+- T. Spooner, J. Fearnley, R. Savani and A. Koukorinis (2018). Market making via reinforcement learning. AAMAS 2018.
 
 ```bibtex
-@software{potenza2025atlasmm,
+@software{potenza2026atlasmm,
   author = {Potenza, Alessandro},
-  title = {atlas-mm: LOB Simulator with Formally Verified Market Making},
-  year = {2025},
+  title = {atlas-mm: a limit order book simulator with two market makers},
+  year = {2026},
   url = {https://github.com/alepot55/atlas-mm}
 }
 ```
+
+</details>
+
+[MIT licence](LICENSE). Written by [Alessandro Potenza](https://alepot55.github.io/alepot55/projects/atlas-mm/).
