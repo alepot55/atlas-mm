@@ -32,7 +32,7 @@ def main():
     elapsed = time.perf_counter() - start
     throughput = n_orders / elapsed
 
-    print(f"\nResults:")
+    print("\nResults:")
     print(f"  Time: {elapsed:.2f}s")
     print(f"  Throughput: {throughput:,.0f} orders/sec")
     print(f"  Total fills: {engine.stats.total_fills:,}")
