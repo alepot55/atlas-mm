@@ -4,10 +4,10 @@ import argparse
 from pathlib import Path
 
 from stable_baselines3 import PPO
-from stable_baselines3.common.vec_env import DummyVecEnv
 from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.vec_env import DummyVecEnv
 
-from atlas_mm.simulation.environment import MarketMakingEnv, EnvConfig
+from atlas_mm.simulation.environment import EnvConfig, MarketMakingEnv
 
 
 def make_env(seed: int):

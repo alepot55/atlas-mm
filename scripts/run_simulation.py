@@ -214,7 +214,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run market making simulation")
     parser.add_argument("--n-steps", type=int, default=5000)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--output-dir", type=str, default="assets")
+    parser.add_argument("--output-dir", type=str, default="results")
     args = parser.parse_args()
 
     output_dir = Path(args.output_dir)
@@ -283,10 +283,15 @@ def main():
     print(f"{'Sharpe Ratio':<25} {as_metrics.sharpe_ratio:>15.2f} {rl_metrics.sharpe_ratio:>15.2f}")
     print(f"{'Max Drawdown':<25} {as_metrics.max_drawdown:>15.2f} {rl_metrics.max_drawdown:>15.2f}")
     print(f"{'Max Inventory':<25} {as_metrics.max_inventory:>15d} {rl_metrics.max_inventory:>15d}")
-    print(f"{'Inventory Std':<25} {as_metrics.inventory_std:>15.2f} {rl_metrics.inventory_std:>15.2f}")
+    print(
+        f"{'Inventory Std':<25} {as_metrics.inventory_std:>15.2f} {rl_metrics.inventory_std:>15.2f}"
+    )
     print(f"{'Total Fills':<25} {as_metrics.total_fills:>15d} {rl_metrics.total_fills:>15d}")
     print(f"{'Fill Rate':<25} {as_metrics.fill_rate:>15.2%} {rl_metrics.fill_rate:>15.2%}")
-    print(f"{'Mean Spread':<25} {as_metrics.mean_spread_quoted:>15.4f} {rl_metrics.mean_spread_quoted:>15.4f}")
+    print(
+        f"{'Mean Spread':<25} {as_metrics.mean_spread_quoted:>15.4f} "
+        f"{rl_metrics.mean_spread_quoted:>15.4f}"
+    )
     print(f"{'PnL/Trade':<25} {as_metrics.pnl_per_trade:>15.4f} {rl_metrics.pnl_per_trade:>15.4f}")
 
     # Generate plots

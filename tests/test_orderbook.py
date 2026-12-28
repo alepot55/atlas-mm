@@ -238,7 +238,7 @@ class TestInvariant:
     """Test 17: Book invariant."""
 
     def test_invariant_no_crossed_book(self):
-        """Test 17: after any sequence of operations, assert best_bid < best_ask (when both exist)."""
+        """Test 17: after any sequence of operations, best_bid < best_ask (when both exist)."""
         book = OrderBook()
 
         # Build up some book state

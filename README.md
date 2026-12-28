@@ -21,7 +21,7 @@ cd atlas-mm
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 
-# 90 passed
+# 93 passed, and 1 skipped without PyTorch
 pytest -q
 
 # the four checks with Z3
@@ -35,7 +35,7 @@ The runs of the figures load the trained model, which needs PyTorch:
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 pip install -e ".[rl]"
-python scripts/run_simulation.py --output-dir results
+python scripts/run_simulation.py
 ```
 
 This takes about half a minute, prints the first two rows of the table below and draws four plots in `results/`.
@@ -85,7 +85,7 @@ Z3 is a solver that can prove a statement for every input. Here it proves four s
 | Holding units, the formula lowers its prices. Owing units, it raises them | Every positive setting, before rounding. This does not bring the units back to zero: the run above ends at -51 |
 | The better price trades first | It is written into the model as a rule, so the check only rules out a contradiction |
 
-The model has no cancellations, no orders without a price limit and no queue of orders at the same price. The engine has all three, and 23 of the 90 tests are on it.
+The model has no cancellations, no orders without a price limit and no queue of orders at the same price. The engine has all three, and 23 of the 94 tests are on it.
 
 ## Limits
 
@@ -101,7 +101,7 @@ The model has no cancellations, no orders without a price limit and no queue of 
 <summary>The runs on seeds 0 to 9</summary>
 <br>
 
-Profit at the end of each run. The seed of the run fixes the prices and the orders of the other traders. PPO is the model of the figures. `python scripts/run_simulation.py --seed 0 --output-dir results` gives the formula and PPO.
+Profit at the end of each run. The seed of the run fixes the prices and the orders of the other traders. PPO is the model of the figures. `python scripts/run_simulation.py --seed 0` gives the formula and PPO.
 
 | Seed of the run | Formula | PPO | Random |
 | --- | --- | --- | --- |
@@ -263,7 +263,7 @@ The model of the figure took 23 minutes on one CPU core, with PyTorch 2.16.0 and
 
 | In `scripts` | What it does |
 | --- | --- |
-| `run_simulation.py` | Runs the formula and PPO on the same market. Takes `--n-steps` (5000), `--seed` (42) and `--output-dir` (`assets`) |
+| `run_simulation.py` | Runs the formula and PPO on the same market. Takes `--n-steps` (5000), `--seed` (42) and `--output-dir` (`results`) |
 | `run_verification.py` | Runs the four checks with Z3 |
 | `benchmark_engine.py` | Times 100,000 orders |
 | `train_rl.py` | Trains PPO. Takes `--timesteps` (500000), `--n-envs` (4), `--seed` (42) and `--output` |
@@ -282,6 +282,8 @@ python ../scripts/run_simulation.py --output-dir .
 | `agents` | the formula and PPO |
 | `verification` | the four checks |
 | `evaluation` | the metrics and the plots |
+
+The tests replay the runs with seed 42 and stop if a number of this page changes.
 
 [draw.py](.github/readme/draw.py) replays the three runs, prints their numbers and draws the two figures. With seeds after the font it prints the numbers of those runs.
 

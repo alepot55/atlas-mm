@@ -2,15 +2,15 @@
 
 import numpy as np
 
+from atlas_mm.engine.orders import OrderType
+from atlas_mm.simulation.agents_zoo import NoiseTrader
+from atlas_mm.simulation.flow_generator import FlowConfig, FlowGenerator
 from atlas_mm.simulation.price_process import (
-    GBMProcess,
     GarchConfig,
     GarchProcess,
+    GBMProcess,
     PriceConfig,
 )
-from atlas_mm.simulation.flow_generator import FlowConfig, FlowGenerator
-from atlas_mm.engine.orders import OrderType
-from atlas_mm.simulation.agents_zoo import NoiseTrader, MomentumTrader
 
 
 class TestGBM:
@@ -68,7 +68,7 @@ class TestGARCH:
 
 class TestFlowGenerator:
     def test_flow_generator_poisson(self):
-        """Test 6: generate many steps, count orders. Mean should be close to rate * dt * n_steps."""
+        """Test 6: over many steps the mean number of orders is close to rate * dt * n_steps."""
         cfg = FlowConfig(base_arrival_rate=10.0, seed=42)
         gen = FlowGenerator(cfg)
         total_orders = 0

@@ -1,11 +1,9 @@
 """Tests for Phase 3: Market Making Agents."""
 
-import math
 
 from atlas_mm.agents.avellaneda_stoikov import ASConfig, AvellanedaStoikovAgent
 from atlas_mm.agents.base import AgentState
 from atlas_mm.agents.rl_agent import RLConfig, RLMarketMaker
-from atlas_mm.engine.orders import Side
 
 
 def _make_state(

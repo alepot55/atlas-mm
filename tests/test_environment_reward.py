@@ -60,7 +60,6 @@ class TestRewardFormula:
         # Run steps and check those where inventory remains 0
         for _ in range(10):
             prev_pnl = env._prev_pnl
-            prev_inv = env._inventory
             action = env.action_space.sample()
             _, reward, _, _, _ = env.step(action)
 
