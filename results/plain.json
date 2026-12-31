@@ -1,0 +1,70 @@
+{
+ "model": {
+  "score": 0.0473045,
+  "profit": 0.0495946,
+  "trades": 0.154699,
+  "held_squared": 2.29009
+ },
+ "days": [
+  {
+   "day": "2023-10-09",
+   "profit": -2878.4,
+   "trades": 14252,
+   "seconds": 86399
+  },
+  {
+   "day": "2023-10-10",
+   "profit": -525.2,
+   "trades": 7711,
+   "seconds": 86400
+  },
+  {
+   "day": "2023-10-11",
+   "profit": -143.8,
+   "trades": 11594,
+   "seconds": 86400
+  },
+  {
+   "day": "2023-10-12",
+   "profit": 102.4,
+   "trades": 8223,
+   "seconds": 86396
+  },
+  {
+   "day": "2023-10-13",
+   "profit": -117.8,
+   "trades": 8509,
+   "seconds": 86400
+  },
+  {
+   "day": "2023-10-14",
+   "profit": 600.6,
+   "trades": 5887,
+   "seconds": 86399
+  },
+  {
+   "day": "2023-10-15",
+   "profit": 237.2,
+   "trades": 4979,
+   "seconds": 86400
+  },
+  {
+   "day": "2023-10-16",
+   "profit": -1823.8,
+   "trades": 16049,
+   "seconds": 86400
+  },
+  {
+   "day": "2023-10-17",
+   "profit": -1131.2,
+   "trades": 7891,
+   "seconds": 86396
+  },
+  {
+   "day": "2023-10-18",
+   "profit": -414.4,
+   "trades": 6967,
+   "seconds": 86399
+  }
+ ]
+}

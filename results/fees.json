@@ -1,0 +1,58 @@
+[
+ {
+  "maker_fee": -0.6,
+  "score": 0.0131857,
+  "profit": 0.0147528,
+  "trades": 0.0602288,
+  "held_squared": 1.56719
+ },
+ {
+  "maker_fee": -0.5,
+  "score": 0.00788142,
+  "profit": 0.00915399,
+  "trades": 0.0469621,
+  "held_squared": 1.27258
+ },
+ {
+  "maker_fee": -0.4,
+  "score": 0.00380717,
+  "profit": 0.00469609,
+  "trades": 0.0341343,
+  "held_squared": 0.888916
+ },
+ {
+  "maker_fee": -0.3,
+  "score": 0.00111855,
+  "profit": 0.00161052,
+  "trades": 0.0186118,
+  "held_squared": 0.491971
+ },
+ {
+  "maker_fee": -0.25,
+  "score": 0.000366557,
+  "profit": 0.000754559,
+  "trades": 0.0116568,
+  "held_squared": 0.388001
+ },
+ {
+  "maker_fee": -0.2,
+  "score": 9.58458e-06,
+  "profit": 5.97249e-05,
+  "trades": 0.00124975,
+  "held_squared": 0.0501403
+ },
+ {
+  "maker_fee": -0.15,
+  "score": 1.94376e-06,
+  "profit": 3.06683e-06,
+  "trades": 2.76084e-05,
+  "held_squared": 0.00112307
+ },
+ {
+  "maker_fee": 0.0,
+  "score": 2.13833e-08,
+  "profit": 2.13833e-08,
+  "trades": 0.0,
+  "held_squared": 0.0
+ }
+]

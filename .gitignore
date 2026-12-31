@@ -6,14 +6,11 @@ __pycache__/
 dist/
 build/
 .venv/
-results/*.png
-results/*.csv
-results/*.json
-!results/.gitkeep
 *.pt
 *.pth
 runs/
 wandb/
 .DS_Store
-models/*
-!models/ppo_mm.zip
+
+# recorded days, downloaded by the study
+/data

@@ -1,0 +1,134 @@
+{
+ "always": {
+  "score": -0.0269983,
+  "profit": -0.0225734,
+  "trades": 0.100485,
+  "held_squared": 4.42487
+ },
+ "inventory 1": {
+  "score": -0.014266,
+  "profit": -0.0135244,
+  "trades": 0.0685869,
+  "held_squared": 0.741625
+ },
+ "queues 1 4": {
+  "score": -0.00400005,
+  "profit": -0.00357713,
+  "trades": 0.0402443,
+  "held_squared": 0.422917
+ },
+ "queues 1 6": {
+  "score": -0.00323099,
+  "profit": -0.00292555,
+  "trades": 0.0286792,
+  "held_squared": 0.305437
+ },
+ "queues 1 8": {
+  "score": -0.00284686,
+  "profit": -0.00265253,
+  "trades": 0.0178888,
+  "held_squared": 0.194338
+ },
+ "queues 1 10": {
+  "score": -0.00216828,
+  "profit": -0.00206135,
+  "trades": 0.00964955,
+  "held_squared": 0.106929
+ },
+ "queues 1 12": {
+  "score": -0.00123475,
+  "profit": -0.00118472,
+  "trades": 0.00446686,
+  "held_squared": 0.0500339
+ },
+ "queues 1 14": {
+  "score": -0.000425447,
+  "profit": -0.000410645,
+  "trades": 0.00131536,
+  "held_squared": 0.0148025
+ },
+ "inventory 2": {
+  "score": -0.0218903,
+  "profit": -0.0196434,
+  "trades": 0.0902102,
+  "held_squared": 2.24687
+ },
+ "queues 2 4": {
+  "score": -0.00602749,
+  "profit": -0.00516968,
+  "trades": 0.0493962,
+  "held_squared": 0.857811
+ },
+ "queues 2 6": {
+  "score": -0.00421323,
+  "profit": -0.00371224,
+  "trades": 0.033176,
+  "held_squared": 0.500981
+ },
+ "queues 2 8": {
+  "score": -0.00327084,
+  "profit": -0.00300741,
+  "trades": 0.0195503,
+  "held_squared": 0.263426
+ },
+ "queues 2 10": {
+  "score": -0.00231397,
+  "profit": -0.00218806,
+  "trades": 0.0101096,
+  "held_squared": 0.125916
+ },
+ "queues 2 12": {
+  "score": -0.00126997,
+  "profit": -0.00121598,
+  "trades": 0.00456262,
+  "held_squared": 0.0539912
+ },
+ "queues 2 14": {
+  "score": -0.000428822,
+  "profit": -0.000413682,
+  "trades": 0.00132349,
+  "held_squared": 0.0151405
+ },
+ "inventory 3": {
+  "score": -0.0269983,
+  "profit": -0.0225734,
+  "trades": 0.100485,
+  "held_squared": 4.42487
+ },
+ "queues 3 4": {
+  "score": -0.00678856,
+  "profit": -0.00562887,
+  "trades": 0.0520232,
+  "held_squared": 1.15969
+ },
+ "queues 3 6": {
+  "score": -0.00443353,
+  "profit": -0.00385278,
+  "trades": 0.0339767,
+  "held_squared": 0.58075
+ },
+ "queues 3 8": {
+  "score": -0.00332022,
+  "profit": -0.00304189,
+  "trades": 0.0197127,
+  "held_squared": 0.278326
+ },
+ "queues 3 10": {
+  "score": -0.00232195,
+  "profit": -0.00219404,
+  "trades": 0.0101318,
+  "held_squared": 0.127907
+ },
+ "queues 3 12": {
+  "score": -0.00127051,
+  "profit": -0.00121634,
+  "trades": 0.00456466,
+  "held_squared": 0.054175
+ },
+ "queues 3 14": {
+  "score": -0.000428537,
+  "profit": -0.000413394,
+  "trades": 0.00132349,
+  "held_squared": 0.0151436
+ }
+}
