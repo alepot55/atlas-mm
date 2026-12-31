@@ -1,0 +1,812 @@
+[
+ {
+  "day": "2023-11-01",
+  "before": 1,
+  "promised": 1.79622e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -731.3,
+   "trades": 2239,
+   "held_squared": 0.464
+  },
+  "formula": {
+   "profit": -7317.8,
+   "trades": 24229,
+   "held_squared": 0.784
+  },
+  "always": {
+   "profit": -10554.8,
+   "trades": 34234,
+   "held_squared": 4.61
+  },
+  "seconds": 86400,
+  "moves": 41576
+ },
+ {
+  "day": "2023-11-02",
+  "before": 1,
+  "promised": -1.72047e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -816.8,
+   "trades": 2329,
+   "held_squared": 0.491
+  },
+  "formula": {
+   "profit": -10007.0,
+   "trades": 26400,
+   "held_squared": 0.774
+  },
+  "always": {
+   "profit": -14782.8,
+   "trades": 37584,
+   "held_squared": 4.67
+  },
+  "seconds": 86398,
+  "moves": 47831
+ },
+ {
+  "day": "2023-11-03",
+  "before": 1,
+  "promised": 1.34567e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -628.4,
+   "trades": 1362,
+   "held_squared": 0.425
+  },
+  "formula": {
+   "profit": -5517.4,
+   "trades": 13447,
+   "held_squared": 0.77
+  },
+  "always": {
+   "profit": -8532.0,
+   "trades": 19995,
+   "held_squared": 4.674
+  },
+  "seconds": 86400,
+  "moves": 22791
+ },
+ {
+  "day": "2023-11-04",
+  "before": 1,
+  "promised": -1.70398e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -212.6,
+   "trades": 1188,
+   "held_squared": 0.452
+  },
+  "formula": {
+   "profit": -2375.2,
+   "trades": 8591,
+   "held_squared": 0.794
+  },
+  "always": {
+   "profit": -3603.0,
+   "trades": 12915,
+   "held_squared": 4.846
+  },
+  "seconds": 86399,
+  "moves": 12559
+ },
+ {
+  "day": "2023-11-05",
+  "before": 1,
+  "promised": 0.00120564,
+  "daily": {
+   "profit": -1257.8,
+   "trades": 2469,
+   "held_squared": 0.529
+  },
+  "fixed": {
+   "profit": -1161.2,
+   "trades": 1916,
+   "held_squared": 0.426
+  },
+  "formula": {
+   "profit": -6266.8,
+   "trades": 22029,
+   "held_squared": 0.762
+  },
+  "always": {
+   "profit": -9191.0,
+   "trades": 31285,
+   "held_squared": 4.589
+  },
+  "seconds": 86400,
+  "moves": 38321
+ },
+ {
+  "day": "2023-11-06",
+  "before": 1,
+  "promised": 2.26851e-05,
+  "daily": {
+   "profit": -51.2,
+   "trades": 26,
+   "held_squared": 0.002
+  },
+  "fixed": {
+   "profit": -1983.0,
+   "trades": 3030,
+   "held_squared": 0.373
+  },
+  "formula": {
+   "profit": -12033.4,
+   "trades": 34467,
+   "held_squared": 0.76
+  },
+  "always": {
+   "profit": -17540.2,
+   "trades": 48326,
+   "held_squared": 4.519
+  },
+  "seconds": 86399,
+  "moves": 69420
+ },
+ {
+  "day": "2023-11-07",
+  "before": 1,
+  "promised": -6.96086e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2194.8,
+   "trades": 2794,
+   "held_squared": 0.337
+  },
+  "formula": {
+   "profit": -14280.2,
+   "trades": 35696,
+   "held_squared": 0.753
+  },
+  "always": {
+   "profit": -18244.2,
+   "trades": 49176,
+   "held_squared": 4.578
+  },
+  "seconds": 86400,
+  "moves": 83881
+ },
+ {
+  "day": "2023-11-08",
+  "before": 1,
+  "promised": 3.22419e-07,
+  "daily": {
+   "profit": 2.2,
+   "trades": 4,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1173.0,
+   "trades": 1820,
+   "held_squared": 0.364
+  },
+  "formula": {
+   "profit": -6864.4,
+   "trades": 22547,
+   "held_squared": 0.743
+  },
+  "always": {
+   "profit": -9410.8,
+   "trades": 31379,
+   "held_squared": 4.436
+  },
+  "seconds": 86399,
+  "moves": 49925
+ },
+ {
+  "day": "2023-11-09",
+  "before": 1,
+  "promised": -7.5795e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1429.0,
+   "trades": 3040,
+   "held_squared": 0.311
+  },
+  "formula": {
+   "profit": -14227.6,
+   "trades": 44413,
+   "held_squared": 0.742
+  },
+  "always": {
+   "profit": -18234.6,
+   "trades": 60793,
+   "held_squared": 4.43
+  },
+  "seconds": 86400,
+  "moves": 141522
+ },
+ {
+  "day": "2023-11-10",
+  "before": 1,
+  "promised": -1.08538e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1146.0,
+   "trades": 2205,
+   "held_squared": 0.271
+  },
+  "formula": {
+   "profit": -10506.4,
+   "trades": 34357,
+   "held_squared": 0.741
+  },
+  "always": {
+   "profit": -14217.8,
+   "trades": 47709,
+   "held_squared": 4.426
+  },
+  "seconds": 86400,
+  "moves": 63977
+ },
+ {
+  "day": "2023-11-11",
+  "before": 1,
+  "promised": 4.07952e-05,
+  "daily": {
+   "profit": -6.6,
+   "trades": 18,
+   "held_squared": 0.002
+  },
+  "fixed": {
+   "profit": -2656.8,
+   "trades": 3889,
+   "held_squared": 0.159
+  },
+  "formula": {
+   "profit": -30038.6,
+   "trades": 63268,
+   "held_squared": 0.727
+  },
+  "always": {
+   "profit": -40775.8,
+   "trades": 84484,
+   "held_squared": 4.417
+  },
+  "seconds": 86400,
+  "moves": 170174
+ },
+ {
+  "day": "2023-11-12",
+  "before": 1,
+  "promised": 4.91471e-05,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1382.6,
+   "trades": 1938,
+   "held_squared": 0.173
+  },
+  "formula": {
+   "profit": -14354.4,
+   "trades": 39407,
+   "held_squared": 0.724
+  },
+  "always": {
+   "profit": -18239.2,
+   "trades": 52771,
+   "held_squared": 4.284
+  },
+  "seconds": 86400,
+  "moves": 92138
+ },
+ {
+  "day": "2023-11-13",
+  "before": 1,
+  "promised": -7.85617e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1355.6,
+   "trades": 2318,
+   "held_squared": 0.181
+  },
+  "formula": {
+   "profit": -15444.8,
+   "trades": 47374,
+   "held_squared": 0.717
+  },
+  "always": {
+   "profit": -21419.8,
+   "trades": 62434,
+   "held_squared": 4.376
+  },
+  "seconds": 86400,
+  "moves": 118054
+ },
+ {
+  "day": "2023-11-14",
+  "before": 1,
+  "promised": -2.12152e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -993.0,
+   "trades": 2200,
+   "held_squared": 0.285
+  },
+  "formula": {
+   "profit": -9822.0,
+   "trades": 38895,
+   "held_squared": 0.722
+  },
+  "always": {
+   "profit": -13093.0,
+   "trades": 51685,
+   "held_squared": 4.362
+  },
+  "seconds": 86400,
+  "moves": 98292
+ },
+ {
+  "day": "2023-11-15",
+  "before": 1,
+  "promised": 1.25318e-06,
+  "daily": {
+   "profit": -2.4,
+   "trades": 2,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1092.8,
+   "trades": 2294,
+   "held_squared": 0.482
+  },
+  "formula": {
+   "profit": -6492.0,
+   "trades": 28895,
+   "held_squared": 0.734
+  },
+  "always": {
+   "profit": -9837.2,
+   "trades": 39126,
+   "held_squared": 4.37
+  },
+  "seconds": 86400,
+  "moves": 47026
+ },
+ {
+  "day": "2023-11-16",
+  "before": 1,
+  "promised": 1.6679e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2463.8,
+   "trades": 3624,
+   "held_squared": 0.207
+  },
+  "formula": {
+   "profit": -27512.4,
+   "trades": 71352,
+   "held_squared": 0.722
+  },
+  "always": {
+   "profit": -39583.0,
+   "trades": 93330,
+   "held_squared": 4.407
+  },
+  "seconds": 86400,
+  "moves": 253553
+ },
+ {
+  "day": "2023-11-17",
+  "before": 1,
+  "promised": -1.14758e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2842.2,
+   "trades": 4931,
+   "held_squared": 0.215
+  },
+  "formula": {
+   "profit": -43109.2,
+   "trades": 77661,
+   "held_squared": 0.715
+  },
+  "always": {
+   "profit": -58881.6,
+   "trades": 102433,
+   "held_squared": 4.43
+  },
+  "seconds": 86400,
+  "moves": 257240
+ },
+ {
+  "day": "2023-11-18",
+  "before": 1,
+  "promised": -1.45133e-09,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -3690.2,
+   "trades": 4061,
+   "held_squared": 0.324
+  },
+  "formula": {
+   "profit": -29867.4,
+   "trades": 45402,
+   "held_squared": 0.724
+  },
+  "always": {
+   "profit": -42471.4,
+   "trades": 60367,
+   "held_squared": 4.519
+  },
+  "seconds": 86399,
+  "moves": 163548
+ },
+ {
+  "day": "2023-11-19",
+  "before": 1,
+  "promised": -6.60418e-08,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -3037.6,
+   "trades": 3638,
+   "held_squared": 0.448
+  },
+  "formula": {
+   "profit": -11626.2,
+   "trades": 18906,
+   "held_squared": 0.744
+  },
+  "always": {
+   "profit": -16633.2,
+   "trades": 25696,
+   "held_squared": 4.598
+  },
+  "seconds": 86399,
+  "moves": 46324
+ },
+ {
+  "day": "2023-11-20",
+  "before": 1,
+  "promised": -4.48991e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1242.2,
+   "trades": 3006,
+   "held_squared": 0.361
+  },
+  "formula": {
+   "profit": -8174.0,
+   "trades": 41515,
+   "held_squared": 0.727
+  },
+  "always": {
+   "profit": -12809.6,
+   "trades": 56903,
+   "held_squared": 4.46
+  },
+  "seconds": 86400,
+  "moves": 84187
+ },
+ {
+  "day": "2023-11-21",
+  "before": 1,
+  "promised": 1.78666e-05,
+  "daily": {
+   "profit": 0.2,
+   "trades": 4,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1406.0,
+   "trades": 2925,
+   "held_squared": 0.273
+  },
+  "formula": {
+   "profit": -12393.2,
+   "trades": 48531,
+   "held_squared": 0.731
+  },
+  "always": {
+   "profit": -16805.2,
+   "trades": 64481,
+   "held_squared": 4.441
+  },
+  "seconds": 86397,
+  "moves": 139780
+ },
+ {
+  "day": "2023-11-22",
+  "before": 1,
+  "promised": 1.94752e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -940.8,
+   "trades": 2484,
+   "held_squared": 0.467
+  },
+  "formula": {
+   "profit": -2919.8,
+   "trades": 28179,
+   "held_squared": 0.747
+  },
+  "always": {
+   "profit": -3357.6,
+   "trades": 38763,
+   "held_squared": 4.54
+  },
+  "seconds": 86400,
+  "moves": 42038
+ },
+ {
+  "day": "2023-11-23",
+  "before": 1,
+  "promised": 1.44052e-07,
+  "daily": {
+   "profit": 0.6,
+   "trades": 2,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -447.2,
+   "trades": 1816,
+   "held_squared": 0.522
+  },
+  "formula": {
+   "profit": -854.4,
+   "trades": 18297,
+   "held_squared": 0.739
+  },
+  "always": {
+   "profit": -413.0,
+   "trades": 25195,
+   "held_squared": 4.415
+  },
+  "seconds": 86399,
+  "moves": 24410
+ },
+ {
+  "day": "2023-11-24",
+  "before": 1,
+  "promised": 1.56685e-05,
+  "daily": {
+   "profit": 2.0,
+   "trades": 10,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -974.4,
+   "trades": 2522,
+   "held_squared": 0.579
+  },
+  "formula": {
+   "profit": -3145.0,
+   "trades": 19645,
+   "held_squared": 0.758
+  },
+  "always": {
+   "profit": -3548.4,
+   "trades": 27597,
+   "held_squared": 4.546
+  },
+  "seconds": 86400,
+  "moves": 29867
+ },
+ {
+  "day": "2023-11-25",
+  "before": 1,
+  "promised": -6.01702e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -618.4,
+   "trades": 1542,
+   "held_squared": 0.525
+  },
+  "formula": {
+   "profit": -1894.0,
+   "trades": 11665,
+   "held_squared": 0.728
+  },
+  "always": {
+   "profit": -2388.0,
+   "trades": 16345,
+   "held_squared": 4.454
+  },
+  "seconds": 86399,
+  "moves": 17604
+ },
+ {
+  "day": "2023-11-26",
+  "before": 1,
+  "promised": 3.20899e-05,
+  "daily": {
+   "profit": -34.2,
+   "trades": 46,
+   "held_squared": 0.003
+  },
+  "fixed": {
+   "profit": -803.6,
+   "trades": 2018,
+   "held_squared": 0.552
+  },
+  "formula": {
+   "profit": -2895.8,
+   "trades": 15264,
+   "held_squared": 0.731
+  },
+  "always": {
+   "profit": -3001.8,
+   "trades": 21154,
+   "held_squared": 4.431
+  },
+  "seconds": 86400,
+  "moves": 28186
+ },
+ {
+  "day": "2023-11-27",
+  "before": 1,
+  "promised": -5.11533e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2012.2,
+   "trades": 3301,
+   "held_squared": 0.464
+  },
+  "formula": {
+   "profit": -11534.4,
+   "trades": 33767,
+   "held_squared": 0.738
+  },
+  "always": {
+   "profit": -16325.6,
+   "trades": 46253,
+   "held_squared": 4.51
+  },
+  "seconds": 86400,
+  "moves": 72532
+ },
+ {
+  "day": "2023-11-28",
+  "before": 1,
+  "promised": 1.83291e-06,
+  "daily": {
+   "profit": 2.5,
+   "trades": 5,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2155.0,
+   "trades": 2925,
+   "held_squared": 0.524
+  },
+  "formula": {
+   "profit": -8686.6,
+   "trades": 22428,
+   "held_squared": 0.771
+  },
+  "always": {
+   "profit": -11619.8,
+   "trades": 31684,
+   "held_squared": 4.639
+  },
+  "seconds": 86400,
+  "moves": 49052
+ },
+ {
+  "day": "2023-11-29",
+  "before": 1,
+  "promised": 5.50144e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -2143.2,
+   "trades": 2796,
+   "held_squared": 0.434
+  },
+  "formula": {
+   "profit": -9433.0,
+   "trades": 23505,
+   "held_squared": 0.74
+  },
+  "always": {
+   "profit": -13719.4,
+   "trades": 32537,
+   "held_squared": 4.526
+  },
+  "seconds": 86400,
+  "moves": 48925
+ },
+ {
+  "day": "2023-11-30",
+  "before": 1,
+  "promised": 1.16954e-07,
+  "daily": {
+   "profit": 0.0,
+   "trades": 0,
+   "held_squared": 0.0
+  },
+  "fixed": {
+   "profit": -1844.4,
+   "trades": 2577,
+   "held_squared": 0.433
+  },
+  "formula": {
+   "profit": -8487.8,
+   "trades": 22039,
+   "held_squared": 0.751
+  },
+  "always": {
+   "profit": -11757.2,
+   "trades": 30741,
+   "held_squared": 4.561
+  },
+  "seconds": 86397,
+  "moves": 43880
+ }
+]

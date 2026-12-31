@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Replay the three runs of the README, print their numbers and draw the two figures.
+"""Draw the two figures of the README from the files in `results/`.
 
-    pip install -e ".[rl]" fonttools brotli
+    pip install -e . fonttools brotli
     python .github/readme/draw.py Archivo-Variable.woff2
-    python .github/readme/draw.py Archivo-Variable.woff2 0 1 2    # other seeds: numbers, no figures
 
 A README cannot load a font, so the text is set as outlines of Archivo (SIL Open Font License,
 https://github.com/Omnibus-Type/Archivo). Each figure comes in light and dark, for a wide and for
 a narrow column.
 """
-import collections
-import pathlib
+
+import json
 import sys
+from pathlib import Path
 
 import numpy as np
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -19,67 +19,16 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "scripts"))
-from run_simulation import run_agent_simulation  # noqa: E402
+from atlas_mm.market.exact import ASK, BID, BOTH, Model
+from atlas_mm.market.kernel import Kernel
+from atlas_mm.study import BASE
 
-from atlas_mm.agents.avellaneda_stoikov import ASConfig, AvellanedaStoikovAgent  # noqa: E402
-from atlas_mm.agents.rl_agent import RLConfig, RLMarketMaker  # noqa: E402
-from atlas_mm.engine.matching import MatchingEngine  # noqa: E402
-from atlas_mm.engine.orders import Side  # noqa: E402
-from atlas_mm.simulation.price_process import GarchConfig, GarchProcess  # noqa: E402
-
-STEPS = 5000
+HERE = Path(__file__).resolve().parent
+RESULTS = HERE.parents[1] / "results"
 THEMES = {
     "light": dict(ink="#000000", mute="#59636e", line="#d1d5da", rest="#949494"),
     "dark": dict(ink="#f0f6fc", mute="#9198a1", line="#30363d", rest="#7d8590"),
 }
-
-
-# ---- the runs, with the settings of scripts/run_simulation.py ----
-
-at_once = collections.Counter()  # trades an agent makes the moment its own order arrives
-cost = collections.Counter()  # what those trades cost against the market price of their step
-market = []  # the price at each step of the run
-process = MatchingEngine.process_order
-
-
-def counted(engine, side, price, quantity, agent_id, order_type):
-    order_id, fills = process(engine, side, price, quantity, agent_id, order_type)
-    at_once[agent_id] += len(fills)
-    for fill in fills:
-        worse = fill.price - market[int(engine.time)]
-        cost[agent_id] += fill.quantity * (worse if side == Side.BID else -worse)
-    return order_id, fills
-
-
-def replay(seed=42):
-    at_once.clear()
-    cost.clear()
-    market[:] = GarchProcess(GarchConfig(seed=seed)).generate(STEPS)
-    MatchingEngine.process_order = counted
-    formula = AvellanedaStoikovAgent(ASConfig(gamma=50.0, kappa=50.0), "formula", max_inventory=50)
-    ppo = RLMarketMaker(RLConfig(), "ppo", max_inventory=50)
-    ppo.load_model(str(REPO / "models/ppo_mm.zip"))
-    chance = RLMarketMaker(RLConfig(), "random", max_inventory=50)  # no model: it quotes at random
-    runs = {}
-    for agent in (formula, ppo, chance):
-        name = agent.agent_id
-        run = runs[name] = run_agent_simulation(agent, n_steps=STEPS, seed=seed)
-        held, profit = run["inventory_series"], run["pnl_series"]
-        print(
-            f"{name}: profit {profit[-1]:.2f}, {run['n_fills']} trades, {at_once[name]} at once "
-            f"for {cost[name]:.2f}, "
-            f"gap {run['spread_series'].mean():.4f}, "
-            f"units held: std {held.std():.2f}, 5 or fewer in {np.mean(abs(held[1:]) <= 5):.1%}, "
-            f"penalty per step {np.mean(0.01 * held[1:] ** 2.0):.2f}, "
-            f"profit moves by {np.mean(abs(np.diff(profit))):.3f}"
-        )
-    return runs
-
-
-# ---- the drawing ----
 
 
 class Face:
@@ -107,90 +56,94 @@ def stroke(d, colour, width, extra=""):
     return f'<path fill="none" stroke="{colour}" stroke-width="{width}"{extra} d="{d}"/>'
 
 
-def steps(values, x, y):
-    """a line that is level between two trades"""
-    d = f"M{x(0):.1f} {y(values[0]):.1f}"
-    for i in np.flatnonzero(np.diff(values)) + 1:
-        d += f"H{x(i):.1f}V{y(values[i]):.1f}"
-    return d + f"H{x(len(values) - 1):.1f}"
-
-
-def curve(values, x, y, every=25):
-    points = [f"{x(i):.1f} {y(values[i]):.1f}" for i in range(0, len(values), every)]
-    return "M" + "L".join(points)
-
-
-def frame(c, narrow, title, top_value, low_value, ticks, height, right):
-    """the title, the levels and the two ends of the run; returns the two scales as well"""
+def days(c, narrow):
+    """profit added up from 2 October to 30 November, one point at the end of each day"""
     size = 18 if narrow else 16
-    w, left = (400, 40) if narrow else (846, 40)
-    top = size + 14
-    x = lambda i: left + i / STEPS * (w - left - right)  # noqa: E731
-    y = lambda v: top + (top_value - v) / (top_value - low_value) * height  # noqa: E731
-    out = BOLD.set(title, 0, size * 0.8, size, c["ink"])
-    for v in ticks:
-        out += stroke(f"M{left} {y(v):.1f}H{x(STEPS):.1f}", c["line"], 1)
-        out += SANS.set(str(v), left - 8, y(v) + size * 0.33, size - 1, c["mute"], 1)
-    foot = top + height + size + 4
-    out += SANS.set("Step 0", left, foot, size - 1, c["mute"])
-    out += SANS.set("5,000", x(STEPS), foot, size - 1, c["mute"], 1)
-    return w, foot, size, x, y, out
-
-
-def held(c, narrow):
-    """units held by the formula and by PPO at every step of the same run"""
-    w, foot, size, x, y, out = frame(
-        c, narrow, "Units held", 12, -54, (10, 0, -25, -50), 250 if narrow else 280, 2
-    )
-    out += stroke(steps(RUNS["ppo"]["inventory_series"], x, y), c["rest"], 1.8)
-    out += stroke(steps(RUNS["formula"]["inventory_series"], x, y), c["ink"], 2.6)
-    key = [("formula", "The formula", c["ink"], 2.6), ("ppo", "PPO", c["rest"], 1.8)]
-    if narrow:
-        foot += 10
-    at = 0 if narrow else 846
-    for name, label, colour, width in key if narrow else reversed(key):
-        label = f"{label}, {RUNS[name]['n_fills']:,} trades"
-        full = 34 + SANS.width(label, size)
-        if narrow:
-            foot += size * 1.4
-            out += stroke(f"M0 {foot - size * 0.33:.1f}h26", colour, width)
-            out += SANS.set(label, 34, foot, size, c["ink"])
-        else:
-            at -= full
-            out += stroke(f"M{at:.1f} {size * 0.47:.1f}h26", colour, width)
-            out += SANS.set(label, at + 34, size * 0.8, size, c["ink"])
-            at -= 28
-    return w, foot + 6, out
-
-
-def profit(c, narrow):
-    """profit of the two, and of an agent that quotes at random"""
-    w, foot, size, x, y, out = frame(
-        c, narrow, "Profit", 1, -40, (0, -20, -40), 250 if narrow else 280, 124 if narrow else 150
-    )
-    lines = [
-        ("ppo", "PPO", c["rest"], 2.6, ""),
-        ("random", "Random", c["ink"], 1.5, ' stroke-dasharray="2 3"'),
-        ("formula", "Formula", c["ink"], 2.6, ""),
+    w, left, right = (400, 66, 0) if narrow else (846, 70, 250)
+    top, height = size + 18, 250 if narrow else 280
+    rows = [r for m in ("october", "november")
+            for r in json.loads((RESULTS / f"daily-{m}.json").read_text())]  # fmt: skip
+    names = [
+        ("daily", "Measured every day", c["ink"], 2.6),
+        ("fixed", "Measured once", c["rest"], 2.6),
     ]
-    for name, label, colour, width, extra in lines:
-        values = RUNS[name]["pnl_series"]
-        out += stroke(curve(values, x, y), colour, width, extra)
-        end = y(values[-1]) + size * 0.33
-        out += SANS.set(label, x(STEPS) + (6 if narrow else 12), end, size, c["ink"])
-        out += BOLD.set(f"{values[-1]:.2f}", w, end, size, c["ink"], 1)
+    sums = {k: np.cumsum([0.0] + [r[k]["profit"] for r in rows]) for k, *_ in names}
+    low = min(s.min() for s in sums.values())
+    high = max(s.max() for s in sums.values())
+    step = next(s for s in (2000, 5000, 10000, 20000) if (high - low) / s <= 6)
+    low, high = np.floor(low / step) * step, high * 1.3
+    n = len(rows)
+    x = lambda i: left + i / n * (w - left - right)  # noqa: E731
+    y = lambda v: top + (high - v) / (high - low) * height  # noqa: E731
+    out = BOLD.set("Profit of the best policy, in ticks", 0, size * 0.8, size, c["ink"])
+    for v in np.arange(low, 1, step):
+        out += stroke(f"M{left} {y(v):.1f}H{x(n):.1f}", c["mute"] if v == 0 else c["line"], 1)
+        out += SANS.set(f"{v:,.0f}", left - 8, y(v) + size * 0.33, size - 2, c["mute"], 1)
+    foot = top + height + size + 4
+    out += SANS.set("2 Oct", left, foot, size - 1, c["mute"])
+    out += SANS.set("1 Nov", x(30), foot, size - 1, c["mute"], 0.5)
+    out += SANS.set("30 Nov 2023", x(n), foot, size - 1, c["mute"], 1)
+    for name, label, colour, width in names:
+        s = sums[name]
+        line = "M" + "L".join(f"{x(i):.1f} {y(v):.1f}" for i, v in enumerate(s))
+        out += stroke(line, colour, width)
+        if narrow:
+            foot += size * 1.5
+            out += stroke(f"M0 {foot - size * 0.33:.1f}h26", colour, width)
+        at = foot if narrow else y(s[-1]) + size * 0.33
+        out += SANS.set(label, 34 if narrow else x(n) + 12, at, size, c["ink"])
+        out += BOLD.set(f"{s[-1]:+,.0f}", w, at, size, c["ink"], 1)
     return w, foot + 6, out
+
+
+def choices(c, narrow):
+    """what the best policy wants with no units and no orders, for every pair of queues"""
+    size = 18 if narrow else 16
+    model = Model(Kernel.load(), BASE)
+    policy = np.load(RESULTS / "best.npz")["policy"].reshape(model.shape)
+    n = model.kernel.size
+    want = policy[0, BASE.max_held][np.ix_(model.start[:n], model.start[:n])]
+    w = 400 if narrow else 846
+    left, top = 44, size + 18
+    cell = (w - left) / n if narrow else 22
+    out = BOLD.set("Which orders the best policy wants", 0, size * 0.8, size, c["ink"])
+    r = cell / 2 - 1.5
+    for b in range(n):
+        for a in range(n):
+            x, y = left + a * cell + 1.5, top + (n - 1 - b) * cell + 1.5
+            out += mark(want[b, a], x, y, 2 * r, c)
+    for v in (1, 8, 16):
+        out += SANS.set(str(v), left - 8, top + (n - v + 0.5) * cell + size * 0.33, size - 2,
+                        c["mute"], 1)  # fmt: skip
+        out += SANS.set(str(v), left + (v - 0.5) * cell, top + n * cell + size, size - 2,
+                        c["mute"], 0.5)  # fmt: skip
+    foot = top + n * cell + size * 2.3
+    out += SANS.set("Lots waiting to sell (across), to buy (up)", left, foot, size - 1, c["mute"])
+    key = [(BOTH, "Buy and sell"), (BID, "Buy only"), (ASK, "Sell only"), (0, "No order")]
+    x, y = (0, foot + size * 1.7) if narrow else (left + n * cell + 48, top + size)
+    for i, (what, label) in enumerate(key):
+        kx, ky = (x + 200 * (i % 2), y + size * 1.7 * (i // 2)) if narrow else (x, y + i * 32)
+        out += mark(what, kx, ky - size * 0.8, size, c)
+        out += SANS.set(label, kx + size + 10, ky, size, c["ink"])
+    return w, (y + size * 1.7 + 8 if narrow else foot + 6), out
+
+
+def mark(what, x, y, side, c):
+    """a full square for both, the lower half to buy, the upper half to sell, an outline for none"""
+    out = f'<rect x="{x + 0.5:.1f}" y="{y + 0.5:.1f}" width="{side - 1:.1f}" '
+    out += f'height="{side - 1:.1f}" fill="none" stroke="{c["line"]}"/>'
+    if what in (BID, ASK, BOTH):
+        top = y + (side / 2 if what == BID else 0)
+        tall = side if what == BOTH else side / 2
+        colour = c["ink"] if what == BOTH else c["rest"]
+        out += f'<rect x="{x:.1f}" y="{top:.1f}" width="{side:.1f}" height="{tall:.1f}" '
+        out += f'fill="{colour}"/>'
+    return out
 
 
 if __name__ == "__main__":
-    for seed in map(int, sys.argv[2:]):
-        print(f"seed {seed}")
-        replay(seed)
-    if sys.argv[2:]:
-        sys.exit()
     SANS, BOLD = Face(500), Face(600)
-    RUNS = replay()
-    for draw in (held, profit):
+    for draw in (days, choices):
         for theme, colours in THEMES.items():
             for size in ("wide", "narrow"):
                 w, h, body = draw(colours, size == "narrow")

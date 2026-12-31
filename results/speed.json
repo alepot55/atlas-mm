@@ -1,0 +1,7 @@
+{
+ "orders_per_second": 1478341,
+ "events_per_second": 21293655,
+ "cores": 4,
+ "simulated_score": 0.001099338679809625,
+ "error": 6.97325452819714e-05
+}

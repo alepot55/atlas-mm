@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-mm"
-version = "0.1.0"
-description = "A simulated exchange with two market makers: the Avellaneda-Stoikov formula and PPO"
+version = "0.2.0"
+description = "A market maker on a market measured from recorded data: the best policy computed exactly, a formula, PPO, and an exchange proved with Z3"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
@@ -13,31 +13,25 @@ authors = [{name = "Alessandro Potenza", email = "ap.alessandro.potenza@gmail.co
 
 dependencies = [
     "numpy>=1.26",
-    "pandas>=2.1",
-    "matplotlib>=3.8",
-    "seaborn>=0.13",
+    "scipy>=1.12",
+    "numba>=0.59",
     "gymnasium>=0.29",
     "z3-solver>=4.12",
-    "tqdm>=4.66",
-    "scipy>=1.11",
 ]
 
 [project.optional-dependencies]
-rl = [
-    "stable-baselines3>=2.2",
-    "torch>=2.1",
-    "tensorboard>=2.15",
-    "rich>=13.0",
-]
+data = ["polars>=1.0"]
+learn = ["torch>=2.1"]
 dev = [
     "pytest>=7.4",
-    "pytest-cov>=4.1",
-    "ruff>=0.1",
-    "mypy>=1.7",
+    "ruff>=0.6",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"atlas_mm.market" = ["*.npz"]
 
 [tool.ruff]
 line-length = 100
@@ -45,11 +39,6 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
-
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

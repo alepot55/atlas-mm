@@ -1,3 +1,3 @@
-"""atlas-mm: a simulated exchange with two market makers, a formula and PPO."""
+"""A market with rates counted on recorded days, the best market maker in it, and an exchange."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
